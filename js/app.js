@@ -63,7 +63,7 @@ function aroundHtml(){
   const body = ["Day Trips","Restaurants"].map(g => {
     const items = all.filter(e => (e.group||"Day Trips")===g); if(!items.length) return "";
     const inner = [...groupByArea(items)].map(([a,its]) => (g==="Day Trips" && its.length>1 ? `<div class="ar g"><span class="a s">${esc(a)}</span><span class="b s">${its.length}</span></div>` : "") + its.map(row).join("")).join("");
-    return `<div class="gt g"><span class="b">${g}</span></div>${inner}`;
+    return `<div class="gt g"><span class="b">${g}</span></div>${DATA.groupNotes&&DATA.groupNotes[g]?`<div class="g"><p class="fnote">${esc(DATA.groupNotes[g])}</p></div>`:""}${inner}`;
   }).join("") || `<p class="none">Nothing added yet.</p>`;
   return `<div class="rg" id="d-around"><div class="g"><span class="lb s">B</span><h3 class="nm">${REG.around}<sup>[${all.length}]</sup></h3></div>${body}</div>`;
 }
@@ -86,10 +86,11 @@ renderDiscover();
   const amt = i => i.amount ?? i.rate*i.days;
   let all = 0, opt = 0, optName = "";
   const rows = B.groups.map(g => {
-    const sub = g.items.reduce((a,i) => a + amt(i), 0); all += sub; if(g.optional){ opt += sub; optName = g.title.toLowerCase(); }
+    const sub = g.items.reduce((a,i) => a + amt(i), 0), share = g.split ? sub/g.split : sub; all += share; if(g.optional){ opt += share; optName = g.title.toLowerCase(); }
     return `<div class="gt g"><span class="b">${esc(g.title)}</span></div>` + (g.note ? `<div class="g"><p class="bn">${esc(g.note)}</p></div>` : "") +
       g.items.map(i => `<div class="bg g"><span class="l">${esc(i.label)}${i.note?` <span class="s">${esc(i.note)}</span>`:""}</span><span class="c">${i.rate?f(i.rate)+" × "+i.days+" days":""}</span><span class="v">${f(amt(i))}</span></div>`).join("") +
-      `<div class="bg st g"><span class="l">${esc(g.title)} total</span><span class="v">${f(sub)}</span></div>`;
+      `<div class="bg st g"><span class="l">${esc(g.title)} total</span><span class="v">${f(sub)}</span></div>` +
+      (g.split ? `<div class="bg st g"><span class="l">Per person <span class="s">split equally between ${g.split}</span></span><span class="c">${f(sub)} ÷ ${g.split}</span><span class="v">${f(share)}</span></div>` : "");
   }).join("");
   $("budgetOut").innerHTML = rows + `<div class="gt g"><span class="b">Total</span></div><div class="bg bt g"><span class="l">Everything</span><span class="v">${f(all)}</span></div>` +
     (opt ? `<div class="bg g"><span class="l s">Without ${esc(optName)}</span><span class="v">${f(all-opt)}</span></div>` : "");
