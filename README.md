@@ -1,13 +1,14 @@
 # Lebanon — A Travel Guide
 
-A static, editorial-style travel guide. No build step, no dependencies, no paid services.
+A static, editorial-style travel guide. No build step, no dependencies, no paid services, no external requests.
 
 ## Structure
 
 - `index.html` — page markup
-- `css/style.css` — all styles
+- `css/style.css` — all styles (including the self-hosted font declarations)
 - `js/data.js` — all content (flights, stays, places, budget, trip details). Edit this file to add or change content.
 - `js/app.js` — rendering and interaction logic
+- `fonts/` — Inter (Regular, Medium, SemiBold), Latin subset, with its licence (SIL Open Font License)
 - `.nojekyll` — tells GitHub Pages to serve the files as they are
 
 ## Deploy on GitHub Pages
@@ -26,5 +27,5 @@ Everything lives in `js/data.js`. Entries are placed in Beirut or Around Lebanon
 
 ## Notes
 
-- The Inter typeface is loaded from Google Fonts (with a Helvetica / Arial fallback), so fonts need an internet connection. To self-host, download Inter and add `@font-face` rules in `css/style.css`.
 - The site uses no images. All paths are relative, so it works under a repository sub-path.
+- Everything loads from the repository. Links to Google Maps, Instagram, Airbnb, Booking.com and airline sites open the external sites.
