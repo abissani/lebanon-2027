@@ -38,7 +38,7 @@ $("ft").textContent = t.title + " — " + t.dates;
 function entry(e, i, opts){
   const pv = e.platform && e.bookingUrl ? `<a class="pv" href="${esc(e.bookingUrl)}" target="_blank" rel="noopener"><span class="s">${esc(e.platform)}${e.dates?" · "+esc(e.dates):""}</span><b>${esc(e.name)}</b><span>${esc([e.price,e.guests&&(e.guests+" guests")].filter(Boolean).join(" · "))}</span><span class="s">View on ${esc(e.platform)} ↗</span></a>` : "";
   const subs = (e.subs||[]).map(u => `<div class="sb"><h6>${esc(u.name)}</h6><p>${esc(u.description)}</p><div class="lk">${link(mapsLink({name:u.name,area:e.area}),"Map ↗")}</div></div>`).join("");
-  return `<details${i===0?" open":""}><summary><span class="n">${num(opts.n)}</span><span class="t">${esc(e.name)}${e.badge?`<em class="bd">${esc(e.badge)}</em>`:""}${e.architect?`<small class="au">${esc(e.architect)}</small>`:""}</span><span class="m1 s">${esc(opts.m1||"")}</span><span class="m2 s">${esc(opts.m2||"")}</span></summary>
+  return `<details${i===0?" open":""}><summary><span class="n">${num(opts.n)}</span><span class="t">${esc(e.name)}${e.badge?`<em class="bd">${esc(e.badge)}</em>`:""}${(e.subtitle||e.architect)?`<small class="au">${esc(e.subtitle||e.architect)}</small>`:""}</span><span class="m1 s">${esc(opts.m1||"")}</span><span class="m2 s">${esc(opts.m2||"")}</span></summary>
   <div class="d"><div class="x">${e.description?`<p>${esc(e.description)}</p>`:""}${subs}${pv}${opts.facts.length?`<div class="fa">${opts.facts.map(f=>`<span>${esc(f)}</span>`).join("")}</div>`:""}<div class="lk">${opts.links.join("")}</div></div></div></details>`;
 }
 function region(r, list, mk, filterHtml, emptyMsg, gk){
@@ -55,6 +55,12 @@ $("stayOut").innerHTML = ["beirut","around"].map(r => region(r, DATA.stays.filte
 
 /* Discover */
 const filt = { beirut:"All", around:"All" };
+function mapHtml(all){
+  const pts = all.filter(e => e.coords), u = DATA.map && DATA.map.embedUrl;
+  const frame = u ? `<iframe class="gm" src="${esc(u)}" title="Map of the day trips" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : `<div class="gm gm0">Google Map to come</div>`;
+  const rows = pts.map((e,i) => `<li><span class="s">${num(i+1)}</span><a href="${esc(mapsLink(e))}" target="_blank" rel="noopener">${esc(e.name)} ↗</a></li>`).join("");
+  return `<div class="mp g"><div class="gmw">${frame}</div><div class="lg"><span class="s">Day trips</span><ol>${rows}</ol></div></div>`;
+}
 function aroundHtml(){
   const all = DATA.places.filter(e => regionOf(e)==="around");
   let n = 0;
@@ -65,7 +71,7 @@ function aroundHtml(){
     const inner = [...groupByArea(items)].map(([a,its]) => (g==="Day Trips" && its.length>1 ? `<div class="ar g"><span class="a s">${esc(a)}</span><span class="b s">${its.length}</span></div>` : "") + its.map(row).join("")).join("");
     return `<div class="gt g"><span class="b">${g}</span></div>${DATA.groupNotes&&DATA.groupNotes[g]?`<div class="g"><p class="fnote">${esc(DATA.groupNotes[g])}</p></div>`:""}${inner}`;
   }).join("") || `<p class="none">Nothing added yet.</p>`;
-  return `<div class="rg" id="d-around"><div class="g"><span class="lb s">B</span><h3 class="nm">${REG.around}<sup>[${all.length}]</sup></h3></div>${body}</div>`;
+  return `<div class="rg" id="d-around"><div class="g"><span class="lb s">B</span><h3 class="nm">${REG.around}<sup>[${all.length}]</sup></h3></div>${mapHtml(all)}${body}</div>`;
 }
 function renderDiscover(){
   $("discOut").innerHTML = ["beirut","around"].map(r => {
